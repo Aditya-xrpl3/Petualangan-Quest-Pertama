@@ -1,7 +1,7 @@
 import './App.css';
 import React, { useState } from 'react';
 
-const character = [
+const initialCharacter = [
   { id: 1, nama: 'Monkey D. Luffy', tim: 'Bajak Laut Topi Jerami'},
   { id: 2, nama: 'Roronoa Zoro', tim: 'Bajak Laut Topi Jerami'},
   { id: 3, nama: 'Saitama', tim: 'Asosiasi Pahlawan' },
@@ -20,19 +20,36 @@ const character = [
 //     );
 //   });
 function App() {
+  const [character, setCharacter] = useState(initialCharacter);
+  const [newName, setNewName] = useState('');
+  const [newTeam, setNewTeam] = useState('');
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const handleCharacterClick = (karakterYangDiKlik) => {
     setSelectedCharacter(karakterYangDiKlik);
   };
-function Item({ char, isPicked }) {
-  return <li className={`item ${isPicked ? 'picked' : ''}`}>{char.nama}</li>
-}
+  const handleSubmit = (e) => {
+            console.log('Form submitted');
+            e.preventDefault();
+            if (newName.trim() === '' || newTeam.trim() === '') {
+              alert('Nama dan Tim harus diisi!');
+              return;
+            }
+            const newCharacter = {
+              id: character.length + 1,
+              nama: newName,
+              tim: newTeam
+            };
+            setCharacter([...character, newCharacter]);
+            setNewName('');
+            setNewTeam('');
+        }
   return (
     <div className="App">
       <h1> The Archivist's Scroll </h1>
       <ul>
         {character.map((char) => (
-          <li key={char.id} onClick={() => handleCharacterClick(char)}>{char.nama}</li>
+          <li 
+          key={char.id} className={`item ${selectedCharacter?.id === char.id ? 'picked' : ''}`} onClick={() => handleCharacterClick(char)}>{char.nama}</li>
         ))}
       </ul>
       <div>
@@ -46,8 +63,17 @@ function Item({ char, isPicked }) {
         ) : (
           <p>Klik pada nama karakter untuk melihat detailnya.</p>
         )}
-        
-
+        <form onSubmit={handleSubmit}>
+          <h2>Daftar Karakter</h2>
+          <input type="text" placeholder='Nama Karakter' value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <input type="text" placeholder='Tim Karakter' value={newTeam} onChange={(e) => setNewTeam(e.target.value)} />
+          <button type='submit'>Tambah Karakter</button>
+        </form>
+        {/* <ul>
+          {character.map((char) => (
+            <Item key={char.id} char={char} isPicked={selectedCharacter?.id === char.id} />
+          ))}
+        </ul> */}
       </div>
     </div>
   );
